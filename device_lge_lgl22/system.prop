@@ -1,0 +1,13 @@
+#
+# System.prop for LGL22 (LG isai)
+#
+
+# RIL
+telephony.lteOnCdmaDevice=1
+telephony.lteOnGsmDevice=1
+ro.telephony.default_network=10
+ril.subscription.types=NV,RUIM
+
+# Debug / ADB enabled by default for bring-up
+ro.adb.secure=0
+persist.sys.usb.config=mtp,adb

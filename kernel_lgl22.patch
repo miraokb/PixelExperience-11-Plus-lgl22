@@ -1,0 +1,180 @@
+diff --git a/arch/arm/configs/lineageos_lgl22_defconfig b/arch/arm/configs/lineageos_lgl22_defconfig
+index f9af4474..88c56d33 100644
+--- a/arch/arm/configs/lineageos_lgl22_defconfig
++++ b/arch/arm/configs/lineageos_lgl22_defconfig
+@@ -87,7 +87,7 @@ CONFIG_RCU_FANOUT=32
+ # CONFIG_RCU_FANOUT_EXACT is not set
+ CONFIG_RCU_FAST_NO_HZ=y
+ # CONFIG_TREE_RCU_TRACE is not set
+-# CONFIG_RCU_BOOST is not set
++CONFIG_RCU_BOOST=y
+ # CONFIG_IKCONFIG is not set
+ CONFIG_LOG_BUF_SHIFT=19
+ CONFIG_GENERIC_SCHED_CLOCK=y
+@@ -119,7 +119,7 @@ CONFIG_INITRAMFS_SOURCE=""
+ CONFIG_RD_GZIP=y
+ CONFIG_RD_BZIP2=y
+ CONFIG_RD_LZMA=y
+-# CONFIG_RD_XZ is not set
++CONFIG_RD_XZ=y
+ # CONFIG_RD_LZO is not set
+ CONFIG_RD_LZ4=y
+ CONFIG_CC_OPTIMIZE_FOR_SIZE=y
+@@ -450,7 +450,7 @@ CONFIG_MACH_MSM8974_G2_KDDI=y
+ # CONFIG_MACH_MSM8974_DZNY_DCM is not set
+ # CONFIG_LGE_SPECIFIC_PATCHES is not set
+ CONFIG_DTS_TARGET="lge/msm8974-g2/msm8974-g2-kddi"
+-# CONFIG_LGE_HANDLE_PANIC is not set
++CONFIG_LGE_HANDLE_PANIC=y
+ CONFIG_LGE_BOOTLOADER_LOG=y
+ # CONFIG_LGE_LCD_TUNING is not set
+ # CONFIG_LGE_PSEUDO_CHG_UI is not set
+@@ -571,7 +571,7 @@ CONFIG_MSM_BUS_SCALING=y
+ # CONFIG_MSM_BUS_RPM_MULTI_TIER_ENABLED is not set
+ CONFIG_MSM_WATCHDOG_V2=y
+ CONFIG_MSM_MEMORY_DUMP=y
+-# CONFIG_MSM_DLOAD_MODE is not set
++CONFIG_MSM_DLOAD_MODE=y
+ CONFIG_MSM_JTAG=y
+ # CONFIG_MSM_JTAG_MM is not set
+ # CONFIG_MSM_SLEEP_STATS_DEVICE is not set
+@@ -762,7 +762,7 @@ CONFIG_ENABLE_VMALLOC_SAVING=y
+ CONFIG_FORCE_MAX_ZONEORDER=11
+ CONFIG_ALIGNMENT_TRAP=y
+ # CONFIG_UACCESS_WITH_MEMCPY is not set
+-# CONFIG_SECCOMP is not set
++CONFIG_SECCOMP=y
+ CONFIG_CC_STACKPROTECTOR=y
+ # CONFIG_DEPRECATED_PARAM_STRUCT is not set
+ # CONFIG_ARM_FLUSH_CONSOLE_ON_RESTART is not set
+@@ -2101,7 +2101,7 @@ CONFIG_POWER_SUPPLY=y
+ # CONFIG_SMB358_CHARGER is not set
+ # CONFIG_BATTERY_BQ27541 is not set
+ # CONFIG_BATTERY_BQ28400 is not set
+-# CONFIG_QPNP_CHARGER is not set
++CONFIG_QPNP_CHARGER=y
+ # CONFIG_LTC4088_CHARGER is not set
+ CONFIG_BATTERY_BCL=y
+ # CONFIG_CHARGER_SMB347 is not set
+@@ -3311,6 +3311,7 @@ CONFIG_STAGING=y
+ #
+ CONFIG_ANDROID=y
+ CONFIG_ANDROID_BINDER_IPC=y
++# CONFIG_ANDROID_BINDER_IPC_32BIT is not set
+ CONFIG_ASHMEM=y
+ CONFIG_ANDROID_LOGGER=y
+ CONFIG_LOGCAT_SIZE=256
+@@ -3445,7 +3446,7 @@ CONFIG_FSNOTIFY=y
+ CONFIG_DNOTIFY=y
+ CONFIG_INOTIFY_USER=y
+ # CONFIG_FANOTIFY is not set
+-# CONFIG_QUOTA is not set
++CONFIG_QUOTA=y
+ # CONFIG_QUOTACTL is not set
+ # CONFIG_AUTOFS4_FS is not set
+ CONFIG_FUSE_FS=y
+@@ -3874,3 +3875,9 @@ CONFIG_NLATTR=y
+ # CONFIG_CORDIC is not set
+ CONFIG_QMI_ENCDEC=y
+ # CONFIG_QMI_ENCDEC_DEBUG is not set
++
++CONFIG_VT=y
++CONFIG_VT_CONSOLE=y
++CONFIG_FRAMEBUFFER_CONSOLE=y
++CONFIG_FONTS=y
++CONFIG_FONT_8x16=y
+diff --git a/arch/arm/mach-msm/include/mach/lge_charging_scenario_v1_7.h b/arch/arm/mach-msm/include/mach/lge_charging_scenario_v1_7.h
+index 433cdfd0..622b12de 100644
+--- a/arch/arm/mach-msm/include/mach/lge_charging_scenario_v1_7.h
++++ b/arch/arm/mach-msm/include/mach/lge_charging_scenario_v1_7.h
+@@ -57,9 +57,7 @@ enum lge_states_changes {
+ 	STS_CHE_DECCUR_TO_NORAML,
+ 	STS_CHE_DECCUR_TO_STPCHG,
+ 	STS_CHE_STPCHG_TO_NORMAL,
+-#if defined(CONFIG_MACH_MSM8974_Z_US) || defined(CONFIG_MACH_MSM8974_Z_KR) || defined(CONFIG_MACH_MSM8974_Z_KDDI) || defined(CONFIG_MACH_MSM8974_Z_CN) || defined(CONFIG_MACH_MSM8974_B1_KR) || defined(CONFIG_MACH_MSM8974_B1W) || defined(CONFIG_MACH_MSM8974_Z_OPEN_COM) || defined(CONFIG_MACH_MSM8974_Z_CA)
+ 	STS_CHE_STPCHG_TO_DECCUR,
+-#endif
+ };
+ 
+ /* BTM status */
+diff --git a/drivers/leds/leds-qpnp.c b/drivers/leds/leds-qpnp.c
+index 8689134c..1e83e292 100644
+--- a/drivers/leds/leds-qpnp.c
++++ b/drivers/leds/leds-qpnp.c
+@@ -4959,6 +4959,9 @@ void set_kpdbl_pattern(int pattern)
+ 
+ 	struct lut_params kpdbl_lut_params;
+ 
++	if (!kpdbl_lpg1 || !kpdbl_lpg2)
++		return;
++
+ 	if (pattern > 1000) {
+ 		previous_pattern = pattern;
+ 		pattern = pattern - 1000;
+@@ -5153,6 +5156,9 @@ void make_rear_blink_led_pattern(int delay_on, int delay_off)
+ 	int blink_pattern[4] = { 0, 170, 170, 170};
+ 	struct lut_params kpdbl_lut_params;
+ 
++	if (!kpdbl_lpg1 || !kpdbl_lpg2)
++		return;
++
+ 	printk(KERN_INFO "[REAR LED] make_rear_blink_led_pattern %d %d %d\n", is_kpdbl_on, delay_on, delay_off);
+ 
+ 	if (is_kpdbl_on == 1) {
+diff --git a/drivers/platform/msm/qpnp-power-on.c b/drivers/platform/msm/qpnp-power-on.c
+index b0892ed7..ec4d2d4a 100644
+--- a/drivers/platform/msm/qpnp-power-on.c
++++ b/drivers/platform/msm/qpnp-power-on.c
+@@ -681,9 +681,9 @@ qpnp_config_reset(struct qpnp_pon *pon, struct qpnp_pon_config *cfg)
+ 		return rc;
+ 	}
+ 
+-	/* enable S2 reset */
++	/* disable S2 reset for all PON types (including KPDPWR_AND_RESIN) */
+ 	rc = qpnp_pon_masked_write(pon, cfg->s2_cntl2_addr,
+-				QPNP_PON_S2_CNTL_EN, QPNP_PON_S2_CNTL_EN);
++				QPNP_PON_S2_CNTL_EN, 0);
+ 	if (rc) {
+ 		dev_err(&pon->spmi->dev, "Unable to configure S2 enable\n");
+ 		return rc;
+diff --git a/drivers/power/max17048_battery.c b/drivers/power/max17048_battery.c
+index d9c86928..03e9f5a5 100644
+--- a/drivers/power/max17048_battery.c
++++ b/drivers/power/max17048_battery.c
+@@ -1129,7 +1129,7 @@ static int max17048_parse_dt(struct device *dev,
+ 		mdata->full_design,
+ 		mdata->empty);
+ 
+-	return rc;
++	return 0;
+ }
+ #endif
+ 
+diff --git a/drivers/staging/android/ram_console.c b/drivers/staging/android/ram_console.c
+index 876ce4b9..480c77f8 100644
+--- a/drivers/staging/android/ram_console.c
++++ b/drivers/staging/android/ram_console.c
+@@ -165,6 +165,23 @@ static int __init ram_console_late_init(void)
+ 	if (persistent_ram_old_size(prz) == 0)
+ 		return 0;
+ 
++	{
++		size_t sz = persistent_ram_old_size(prz);
++		const char *buf = persistent_ram_old(prz);
++		size_t start = sz > 4096 ? sz - 4096 : 0;
++		size_t i = start;
++		printk(KERN_INFO "=== LAST_KMSG_BEGIN (total=%zu) ===\n", sz);
++		while (i < sz) {
++			size_t line_start = i;
++			while (i < sz && buf[i] != '\n' && (i - line_start) < 200)
++				i++;
++			printk(KERN_INFO "LK: %.*s\n", (int)(i - line_start), buf + line_start);
++			if (i < sz && buf[i] == '\n')
++				i++;
++		}
++		printk(KERN_INFO "=== LAST_KMSG_END ===\n");
++	}
++
+ 	entry = create_proc_entry("last_kmsg", S_IFREG | S_IRUGO, NULL);
+ 	if (!entry) {
+ 		printk(KERN_ERR "ram_console: failed to create proc entry\n");
